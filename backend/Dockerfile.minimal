@@ -1,0 +1,38 @@
+FROM tensorflow/tensorflow:2.16.1
+
+WORKDIR /app
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+    postgresql-client \
+    && rm -rf /var/lib/apt/lists/*
+
+# Upgrade pip
+RUN pip install --upgrade pip
+
+# Install only the packages not included in TensorFlow image
+RUN pip install --no-cache-dir \
+    fastapi \
+    uvicorn[standard] \
+    python-multipart \
+    python-jose[cryptography] \
+    passlib[bcrypt] \
+    bcrypt \
+    sqlalchemy \
+    psycopg2-binary \
+    alembic \
+    pydantic \
+    pydantic-settings \
+    python-dotenv \
+    requests \
+    pandas \
+    scikit-learn \
+    pillow \
+    opencv-python-headless \
+    email-validator \
+    joblib \
+    tqdm
+
+COPY . .
+
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]

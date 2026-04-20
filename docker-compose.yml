@@ -1,0 +1,58 @@
+services:
+  postgres:
+    image: timescale/timescaledb:latest-pg14
+    environment:
+      POSTGRES_DB: agroai
+      POSTGRES_USER: agroai_user
+      POSTGRES_PASSWORD: agroai_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U agroai_user -d agroai"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build: 
+      context: ./backend
+      dockerfile: Dockerfile
+      # Alternative dockerfiles for faster builds:
+      # dockerfile: Dockerfile.fast    # Split package installation
+      # dockerfile: Dockerfile.minimal # Uses pre-built TensorFlow image
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql://agroai_user:agroai_pass@postgres:5432/agroai
+      JWT_SECRET: ${JWT_SECRET:-agroai_pro_jwt_secret_key_2026_change_in_production_32chars_min}
+      OPENWEATHER_API_KEY: ${OPENWEATHER_API_KEY:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./backend:/app
+      - ./backend/ai_models/trained:/app/ai_models/trained
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:3000"
+    environment:
+      REACT_APP_API_URL: http://localhost:8000
+    volumes:
+      - ./frontend/src:/app/src
+      - ./frontend/public:/app/public
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  postgres_data:

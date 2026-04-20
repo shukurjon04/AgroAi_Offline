@@ -1,0 +1,12 @@
+datasets/
+models/
+logs/
+*.h5
+*.pkl
+*.pt
+*.pth
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+*.csv
+*.zip

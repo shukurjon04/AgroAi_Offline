@@ -1,0 +1,58 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+    gcc \
+    postgresql-client \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# Upgrade pip with increased timeout
+RUN pip install --upgrade --timeout=300 pip setuptools wheel
+
+# Copy requirements
+COPY requirements.txt .
+
+# Configure pip to use faster settings
+RUN pip config set global.timeout 3000
+RUN pip config set global.retries 20
+
+# Install packages using pip's built-in retry and timeout
+# Split into critical groups for better error handling
+RUN pip install --no-cache-dir \
+    fastapi \
+    uvicorn[standard] \
+    python-multipart \
+    python-jose[cryptography] \
+    passlib[bcrypt] \
+    bcrypt \
+    sqlalchemy \
+    psycopg2-binary \
+    alembic \
+    pydantic \
+    pydantic-settings \
+    python-dotenv \
+    requests \
+    email-validator \
+    joblib \
+    tqdm
+
+# Install data science packages
+RUN pip install --no-cache-dir \
+    numpy \
+    pandas \
+    scikit-learn
+
+# Install TensorFlow CPU (largest package)
+RUN pip install --no-cache-dir tensorflow-cpu==2.15.0
+
+# Install image processing
+RUN pip install --no-cache-dir \
+    pillow \
+    opencv-python-headless
+
+COPY . .
+
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]

@@ -1,0 +1,37 @@
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+*.egg-info/
+dist/
+build/
+.env
+.DS_Store
+node_modules/
+*.log
+postgres_data/
+.idea/
+.vscode/
+
+# AI Models (large files)
+*.h5
+*.pkl
+*.pth
+*.onnx
+ai-training/models/
+ai-training/datasets/
+backend/ai_models/trained/
+
+# Kaggle
+.kaggle/
+kaggle.json
+
+# Kubernetes secrets
+kubernetes/secrets.yaml
+
+# Airflow
+ai-training/auto_train_pipeline/logs/
+ai-training/auto_train_pipeline/dags/__pycache__/
